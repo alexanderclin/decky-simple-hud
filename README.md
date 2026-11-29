@@ -38,6 +38,39 @@ background fits the content. Steam overlay level 0 still hides the bar.
 - **Hide FPS / BATT labels** — see the caveat below.
 - **Position** — where the bar sits (default top-left).
 - **Background opacity** and **Font size**.
+- **Spacing** — Compact spacing, Hide divider lines, Edge offset X/Y,
+  Vertical padding. See the spacing note below.
+
+## Spacing — what can and cannot be configured
+
+MangoHud has no config for the sideways gap between items in
+horizontal mode: the item spacing and the separator spacing are
+hardcoded in its rendering code, and the horizontal cell padding is
+not exposed as a config option. So there is no slider that closes the
+gap between e.g. the FPS number and the battery number.
+
+What the spacing settings do change:
+
+- **Compact spacing** (`hud_compact`) — removes the bar's window
+  padding, and shortens `BATT` to `BAT`. That last part matters with
+  labels hidden: the invisible label still occupies its column, so a
+  shorter label means a smaller gap. Caution: with Battery time left
+  also on, MangoHud's compact code path can misplace the time value;
+  if the time lands in the wrong spot, turn Compact off or turn
+  Battery time left off.
+- **Hide divider lines** — colours the vertical divider lines
+  between items the same as the background. The gap stays, the line
+  goes. Only seamless on a solid background, like the label trick.
+- **Edge offset X/Y** (`offset_x` / `offset_y`) — how far the bar
+  sits from the screen edge.
+- **Vertical padding** (`cellpadding_y`, default −0.085) — vertical
+  cell padding inside the bar only; it does not change the sideways
+  gap. Smaller (more negative) values tighten the bar vertically.
+
+With labels hidden, the remaining gap is the invisible label's
+column width plus the fixed separator spacing. A smaller font size
+shrinks the label column too. Truly removing the gap would need a
+change inside MangoHud itself, not in a config-writing plugin.
 
 ## FPS / BATT label caveat — read this before expecting them gone
 

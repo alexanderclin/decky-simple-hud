@@ -14,6 +14,11 @@ export interface HudOptions {
   background_alpha: number;
   background_color: string;
   font_size: number;
+  compact: boolean;
+  hide_dividers: boolean;
+  offset_x: number;
+  offset_y: number;
+  cellpadding_y: number;
 }
 
 const DEFAULT_OPTIONS: HudOptions = {
@@ -27,6 +32,11 @@ const DEFAULT_OPTIONS: HudOptions = {
   background_alpha: 0.5,
   background_color: "020202",
   font_size: 24,
+  compact: false,
+  hide_dividers: false,
+  offset_x: 0,
+  offset_y: 0,
+  cellpadding_y: -0.085,
 };
 
 const POSITIONS = [
@@ -137,6 +147,58 @@ function Content() {
           step={1}
           showValue
           onChange={(value) => update({ font_size: value })}
+        />
+      </PanelSectionRow>
+      <PanelSectionRow>
+        <ToggleField
+          label="Compact spacing"
+          description="No bar padding, and BATT becomes BAT. With Battery time left on, MangoHud's compact layout can misplace the time value — turn one of them off if that happens."
+          checked={options.compact}
+          onChange={(checked) => update({ compact: checked })}
+        />
+      </PanelSectionRow>
+      <PanelSectionRow>
+        <ToggleField
+          label="Hide divider lines"
+          description="Colours the lines between items the same as the background. Seamless only on a solid background."
+          checked={options.hide_dividers}
+          onChange={(checked) => update({ hide_dividers: checked })}
+        />
+      </PanelSectionRow>
+      <PanelSectionRow>
+        <SliderField
+          label="Edge offset X"
+          description="How far the bar sits from the screen edge, sideways."
+          value={options.offset_x}
+          min={0}
+          max={200}
+          step={5}
+          showValue
+          onChange={(value) => update({ offset_x: value })}
+        />
+      </PanelSectionRow>
+      <PanelSectionRow>
+        <SliderField
+          label="Edge offset Y"
+          description="How far the bar sits from the screen edge, vertically."
+          value={options.offset_y}
+          min={0}
+          max={200}
+          step={5}
+          showValue
+          onChange={(value) => update({ offset_y: value })}
+        />
+      </PanelSectionRow>
+      <PanelSectionRow>
+        <SliderField
+          label="Vertical padding"
+          description="Vertical cell padding inside the bar. The gap between items sideways is fixed in MangoHud and cannot be changed from here."
+          value={options.cellpadding_y}
+          min={-1}
+          max={1}
+          step={0.05}
+          showValue
+          onChange={(value) => update({ cellpadding_y: value })}
         />
       </PanelSectionRow>
     </PanelSection>

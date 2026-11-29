@@ -91,6 +91,45 @@ class BuildConfigTest(unittest.TestCase):
         self.assertEqual(options["background_color"], "020202")
         self.assertEqual(options["font_size"], 32)
 
+    def test_default_config_has_no_spacing_lines(self):
+        config = main.build_config({}, 2)
+        lines = config.splitlines()
+        self.assertNotIn("hud_compact", lines)
+        self.assertNotIn("offset_x=0", lines)
+        self.assertNotIn("offset_y=0", lines)
+        self.assertFalse(any(line.startswith("cellpadding_y=") for line in lines))
+        self.assertFalse(
+            any(line.startswith("horizontal_separator_color=") for line in lines)
+        )
+
+    def test_spacing_options(self):
+        config = main.build_config(
+            {
+                "compact": True,
+                "hide_dividers": True,
+                "offset_x": 20,
+                "offset_y": 10,
+                "cellpadding_y": 0.2,
+                "background_color": "020202",
+            },
+            2,
+        )
+        lines = config.splitlines()
+        self.assertIn("hud_compact", lines)
+        self.assertIn("offset_x=20", lines)
+        self.assertIn("offset_y=10", lines)
+        self.assertIn("cellpadding_y=0.2", lines)
+        self.assertIn("horizontal_separator_color=020202", lines)
+
+    def test_spacing_bounds(self):
+        options = main.sanitize_options(
+            {"offset_x": 999, "offset_y": -5, "cellpadding_y": 5, "compact": "yes"}
+        )
+        self.assertEqual(options["offset_x"], 200)
+        self.assertEqual(options["offset_y"], 0)
+        self.assertEqual(options["cellpadding_y"], 1.0)
+        self.assertTrue(options["compact"])
+
 
 if __name__ == "__main__":
     unittest.main()

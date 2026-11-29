@@ -84,6 +84,18 @@ DEFAULT_OPTIONS = {
     "background_alpha": 0.5,
     "background_color": "020202",
     "font_size": 24,
+    # Spacing: MangoHud has no config for the horizontal gap between
+    # items in horizontal mode (ItemSpacing and the separator spacing
+    # are hardcoded in overlay.cpp, and CellPadding.x is not exposed).
+    # What can be configured is the bar's edge padding, its offset
+    # from the screen edge, vertical cell padding, and the divider
+    # lines between items. "compact" also shortens BATT to BAT, which
+    # shrinks the invisible label column when hide_labels is on.
+    "compact": False,
+    "hide_dividers": False,
+    "offset_x": 0,
+    "offset_y": 0,
+    "cellpadding_y": -0.085,
 }
 
 
@@ -103,7 +115,15 @@ def sanitize_options(raw):
     if isinstance(raw, dict):
         options.update(raw)
     options["enabled"] = _as_bool(options["enabled"], True)
-    for key in ("show_time", "show_fps", "show_battery", "show_battery_time", "hide_labels"):
+    for key in (
+        "show_time",
+        "show_fps",
+        "show_battery",
+        "show_battery_time",
+        "hide_labels",
+        "compact",
+        "hide_dividers",
+    ):
         options[key] = _as_bool(options[key], DEFAULT_OPTIONS[key])
     if options["position"] not in POSITIONS:
         options["position"] = DEFAULT_OPTIONS["position"]
@@ -121,6 +141,17 @@ def sanitize_options(raw):
     except (TypeError, ValueError):
         options["font_size"] = DEFAULT_OPTIONS["font_size"]
     options["font_size"] = min(32, max(16, options["font_size"]))
+    for key in ("offset_x", "offset_y"):
+        try:
+            options[key] = int(options[key])
+        except (TypeError, ValueError):
+            options[key] = DEFAULT_OPTIONS[key]
+        options[key] = min(200, max(0, options[key]))
+    try:
+        padding = float(options["cellpadding_y"])
+    except (TypeError, ValueError):
+        padding = DEFAULT_OPTIONS["cellpadding_y"]
+    options["cellpadding_y"] = min(1.0, max(-1.0, padding))
     return options
 
 
@@ -152,6 +183,22 @@ def build_config(raw_options, level):
         f"background_color={options['background_color']}",
         "text_color=FFFFFF",
     ]
+    # Spacing options, emitted only when they differ from the
+    # MangoHud defaults so the default config stays as documented.
+    if options["compact"]:
+        lines.append("hud_compact")
+    if options["offset_x"] > 0:
+        lines.append(f"offset_x={options['offset_x']}")
+    if options["offset_y"] > 0:
+        lines.append(f"offset_y={options['offset_y']}")
+    if options["cellpadding_y"] != DEFAULT_OPTIONS["cellpadding_y"]:
+        lines.append(f"cellpadding_y={options['cellpadding_y']:g}")
+    if options["hide_dividers"]:
+        # The divider line between items uses
+        # horizontal_separator_color; colouring it like the
+        # background hides the line (the gap itself stays, it is
+        # hardcoded in MangoHud).
+        lines.append(f"horizontal_separator_color={options['background_color']}")
     if options["show_time"]:
         # In horizontal mode MangoHud already omits the "Time" label;
         # time_no_label is stated explicitly so the intent is clear.
