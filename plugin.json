@@ -1,0 +1,1 @@
+{"api_version":1,"author":"alexanderclin","flags":[],"name":"Simple HUD","publish":{"description":"A minimal four-item performance bar: time, FPS, battery %, and battery time left. Background fits the items instead of stretching across the screen.","image":"https://opengraph.githubassets.com/1/SteamDeckHomebrew/PluginLoader","tags":["mangoapp","mangohud","overlay"]}}
